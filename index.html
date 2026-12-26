@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SMM_OPG Publisher · Вход через VK ID</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f1f7f6;color:#122d2a;font:17px/1.5 system-ui}main{max-width:420px;padding:32px;margin:16px;background:white;border-radius:20px;box-shadow:0 12px 48px #163c3412}small{color:#00695c;font-weight:650}h1{font-size:26px;line-height:1.2}button{background:#00695c;color:white;border:0;border-radius:24px;padding:12px 20px;font:inherit;cursor:pointer}textarea{width:100%;margin-top:12px}</style></head>
+<body><main><small>SMM_OPG Publisher</small><h1>Вход через VK ID</h1>
+<p id="info" role="status">Начните вход в настройках Publisher на компьютере.</p>
+<button hidden id="copy">Скопировать ответ для Publisher</button>
+<textarea hidden readonly id="manual" aria-label="Ответ для Publisher"></textarea>
+</main><script>
+'use strict';
+const here = new URL(location.href);
+history.replaceState(null,'',here.pathname);
+const info=document.getElementById('info'),copy=document.getElementById('copy'),manual=document.getElementById('manual');
+const fields=['code','device_id','state'];
+const base='https://lexcrackers-hub.github.io/publisher-auth/';
+const q=here.searchParams;
+if(here.origin+here.pathname===base && !here.hash && !q.has('error') &&
+   !q.has('access_token') && !q.has('refresh_token') &&
+   fields.every(k=>q.getAll(k).length===1 && q.get(k).trim() && q.get(k).length<=4096) &&
+   /^[a-zA-Z0-9_-]{43}$/.test(q.get('state'))){
+  const result=new URL(base);
+  for(const key of fields)result.searchParams.set(key,q.get(key));
+  info.textContent='Скопируйте одноразовый ответ и нажмите «Вставить ответ» в том же окне Publisher. Никому не пересылайте его.';
+  copy.hidden=false;
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(result.href);info.textContent='Ответ скопирован. Завершите вход в Publisher на этом компьютере.';}
+    catch{manual.hidden=false;manual.value=result.href;manual.select();info.textContent='Нажмите Ctrl+C и вставьте ответ в Publisher.';}
+  };
+  setTimeout(()=>{copy.hidden=true;copy.onclick=null;manual.value='';manual.hidden=true;info.textContent='Начните вход заново в Publisher.';},180000);
+}else if(here.search||here.hash){info.textContent='Не удалось получить ответ VK ID. Начните вход заново в Publisher.';}
+</script></body></html>
